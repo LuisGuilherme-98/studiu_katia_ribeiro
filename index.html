@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salon Katia — Agendamentos</title>
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <!--
+    CSS load order matters:
+      1. tokens   — custom properties only; no rules
+      2. base     — reset, keyframes, aria-hidden utility
+      3. components — reusable UI components
+      4. layout   — app shell, grids, responsive
+  -->
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       LOGIN SCREEN
+       ═══════════════════════════════════════════════ -->
+  <main id="view-login" class="login-screen" aria-label="Tela de login">
+    <div class="login-card">
+
+      <div class="login-card__logo">
+        <span class="login-card__brand">Salon Katia</span>
+        <span class="login-card__sub">Sistema de Agendamentos</span>
+      </div>
+
+      <div class="login-card__divider" aria-hidden="true">
+        <span class="login-card__ornament">✦</span>
+      </div>
+
+      <div
+        id="login-error"
+        class="login-card__error"
+        role="alert"
+        aria-hidden="true"
+      >
+        Usuária ou senha incorretos.
+      </div>
+
+      <div class="form-group">
+        <label for="input-login-user">Usuária</label>
+        <input
+          id="input-login-user"
+          type="text"
+          autocomplete="username"
+          placeholder="seu.usuario"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="input-login-pass">Senha</label>
+        <input
+          id="input-login-pass"
+          type="password"
+          autocomplete="current-password"
+          placeholder="••••••••"
+        />
+      </div>
+
+      <button class="btn btn--full" id="btn-login">Entrar</button>
+
+      <p class="login-card__hint">
+        Demo: <strong>admin / 1234</strong> &nbsp;·&nbsp; <strong>maria / 1234</strong>
+      </p>
+
+    </div>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════
+       APP SHELL
+       ═══════════════════════════════════════════════ -->
+  <div id="view-app" class="app" aria-hidden="true">
+
+    <!-- Sidebar -->
+    <nav class="sidebar" aria-label="Navegação principal">
+
+      <div class="sidebar__header">
+        <div class="sidebar__brand">Salon Katia</div>
+        <div class="sidebar__tagline">✦ Gestão</div>
+      </div>
+
+      <div class="sidebar__nav">
+
+        <div class="nav-group">
+          <div class="nav-group__label">Principal</div>
+          <div class="nav-item" data-page="dashboard" role="button" tabindex="0">
+            <span class="nav-item__icon" aria-hidden="true">🏠</span>Dashboard
+          </div>
+          <div class="nav-item" data-page="agenda" role="button" tabindex="0">
+            <span class="nav-item__icon" aria-hidden="true">📅</span>Agenda
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group__label">Cadastros</div>
+          <div class="nav-item" data-page="clientes" role="button" tabindex="0">
+            <span class="nav-item__icon" aria-hidden="true">👤</span>Clientes
+          </div>
+          <div class="nav-item" data-page="servicos" role="button" tabindex="0">
+            <span class="nav-item__icon" aria-hidden="true">✨</span>Serviços
+          </div>
+          <div class="nav-item js-admin-only" data-page="funcionarias" role="button" tabindex="0">
+            <span class="nav-item__icon" aria-hidden="true">💅</span>Funcionárias
+          </div>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group__label">Financeiro</div>
+          <div class="nav-item" data-page="financeiro" role="button" tabindex="0">
+            <span class="nav-item__icon" aria-hidden="true">💰</span>Financeiro
+          </div>
+        </div>
+
+      </div><!-- /.sidebar__nav -->
+
+      <div class="sidebar__footer">
+        <div class="user-card">
+          <div class="user-card__avatar" id="user-avatar" aria-hidden="true">?</div>
+          <div>
+            <div class="user-card__name" id="user-name">—</div>
+            <div class="user-card__role" id="user-role">—</div>
+          </div>
+        </div>
+        <button class="btn--logout" id="btn-logout">Sair</button>
+      </div>
+
+    </nav><!-- /.sidebar -->
+
+    <!-- Main content -->
+    <div class="main">
+
+      <header class="topbar">
+        <h1 class="topbar__title" id="page-title">Dashboard</h1>
+        <div class="topbar__actions" id="topbar-actions"></div>
+      </header>
+
+      <div class="page-content">
+
+        <!-- ── Dashboard ──────────────────────────── -->
+        <section class="page" id="page-dashboard" aria-hidden="true">
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-card__icon" aria-hidden="true">📅</span>
+              <div class="stat-card__value" id="stat-hoje">0</div>
+              <div class="stat-card__label">Agendamentos hoje</div>
+              <span class="stat-card__trend">Este dia</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-card__icon" aria-hidden="true">✅</span>
+              <div class="stat-card__value" id="stat-mes">0</div>
+              <div class="stat-card__label">Concluídos no mês</div>
+              <span class="stat-card__trend">Este mês</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-card__icon" aria-hidden="true">👤</span>
+              <div class="stat-card__value" id="stat-clientes">0</div>
+              <div class="stat-card__label">Clientes cadastradas</div>
+              <span class="stat-card__trend">Total</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-card__icon" aria-hidden="true">💰</span>
+              <div class="stat-card__value" id="stat-receita">R$0</div>
+              <div class="stat-card__label">Receita do mês</div>
+              <span class="stat-card__trend">Concluídos</span>
+            </div>
+          </div>
+
+          <div class="section-title">Próximos agendamentos</div>
+          <div class="agenda-list" id="dash-agenda"></div>
+
+        </section>
+
+        <!-- ── Agenda ─────────────────────────────── -->
+        <section class="page" id="page-agenda" aria-hidden="true">
+          <div class="calendar-layout">
+
+            <div class="calendar">
+              <div class="calendar__header">
+                <span class="calendar__month" id="cal-month-label"></span>
+                <div class="calendar__nav">
+                  <button class="calendar__nav-btn" id="cal-prev" aria-label="Mês anterior">‹</button>
+                  <button class="calendar__nav-btn" id="cal-next" aria-label="Próximo mês">›</button>
+                </div>
+              </div>
+              <div class="calendar__weekdays" aria-hidden="true">
+                <div class="calendar__weekday">Dom</div>
+                <div class="calendar__weekday">Seg</div>
+                <div class="calendar__weekday">Ter</div>
+                <div class="calendar__weekday">Qua</div>
+                <div class="calendar__weekday">Qui</div>
+                <div class="calendar__weekday">Sex</div>
+                <div class="calendar__weekday">Sáb</div>
+              </div>
+              <div class="calendar__days" id="cal-days" role="grid"></div>
+            </div>
+
+            <div>
+              <div class="section-title">
+                Agendamentos —
+                <em id="agenda-date-label" style="color: var(--color-rose)">Hoje</em>
+              </div>
+              <div class="agenda-list" id="agenda-list"></div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ── Clientes ───────────────────────────── -->
+        <section class="page" id="page-clientes" aria-hidden="true">
+          <div class="data-table">
+            <div class="data-table__toolbar">
+              <div class="search-box">
+                <span aria-hidden="true">🔍</span>
+                <input
+                  class="search-box__input"
+                  id="search-clientes"
+                  type="search"
+                  placeholder="Buscar cliente…"
+                  aria-label="Buscar cliente"
+                />
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th><th>Telefone</th><th>Aniversário</th>
+                  <th>Último Atend.</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="clientes-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ── Serviços ───────────────────────────── -->
+        <section class="page" id="page-servicos" aria-hidden="true">
+          <div class="data-table">
+            <div class="data-table__toolbar">
+              <div class="search-box">
+                <span aria-hidden="true">🔍</span>
+                <input
+                  class="search-box__input"
+                  id="search-servicos"
+                  type="search"
+                  placeholder="Buscar serviço…"
+                  aria-label="Buscar serviço"
+                />
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Serviço</th><th>Categoria</th><th>Duração</th>
+                  <th>Preço</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="servicos-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ── Funcionárias ───────────────────────── -->
+        <section class="page" id="page-funcionarias" aria-hidden="true">
+          <div class="data-table">
+            <div class="data-table__toolbar">
+              <div class="search-box">
+                <span aria-hidden="true">🔍</span>
+                <input
+                  class="search-box__input"
+                  id="search-func"
+                  type="search"
+                  placeholder="Buscar funcionária…"
+                  aria-label="Buscar funcionária"
+                />
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nome</th><th>Especialidade</th><th>Usuária</th>
+                  <th>Perfil</th><th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="func-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ── Financeiro ─────────────────────────── -->
+        <section class="page" id="page-financeiro" aria-hidden="true">
+
+          <div class="stats-grid stats-grid--3col">
+            <div class="stat-card">
+              <span class="stat-card__icon" aria-hidden="true">📈</span>
+              <div class="stat-card__value" id="fin-total">R$0</div>
+              <div class="stat-card__label">Receita do mês</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-card__icon" aria-hidden="true">🎯</span>
+              <div class="stat-card__value" id="fin-ticket">R$0</div>
+              <div class="stat-card__label">Ticket médio</div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-card__icon" aria-hidden="true">✅</span>
+              <div class="stat-card__value" id="fin-qtd">0</div>
+              <div class="stat-card__label">Concluídos</div>
+            </div>
+          </div>
+
+          <div class="finance-grid">
+            <div class="finance-card">
+              <div class="section-title" style="margin-bottom: 0">Receita por serviço</div>
+              <div class="bar-chart" id="fin-bar"></div>
+            </div>
+            <div class="finance-card">
+              <div class="section-title" style="margin-bottom: 14px">Top Funcionárias</div>
+              <div id="fin-top-func"></div>
+            </div>
+          </div>
+
+        </section>
+
+      </div><!-- /.page-content -->
+    </div><!-- /.main -->
+  </div><!-- /.app -->
+
+
+  <!-- ═══════════════════════════════════════════════
+       MODALS
+       ═══════════════════════════════════════════════ -->
+
+  <!-- Agendamento -->
+  <div
+    class="modal-overlay"
+    id="modal-agendamento"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-ag-title"
+    aria-hidden="true"
+  >
+    <div class="modal">
+      <h2 class="modal__title" id="modal-ag-title">Novo <em>Agendamento</em></h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="ag-cliente">Cliente</label>
+          <select id="ag-cliente"></select>
+        </div>
+        <div class="form-group">
+          <label for="ag-func">Funcionária</label>
+          <select id="ag-func"></select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="ag-data">Data</label>
+          <input id="ag-data" type="date" />
+        </div>
+        <div class="form-group">
+          <label for="ag-hora">Horário</label>
+          <input id="ag-hora" type="time" value="09:00" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Serviço</label>
+        <div class="chip-group" id="ag-chips" role="group" aria-label="Selecionar serviço"></div>
+      </div>
+
+      <div class="form-group" id="ag-status-wrap" hidden>
+        <label for="ag-status">Status</label>
+        <select id="ag-status">
+          <option value="confirmado">Confirmado</option>
+          <option value="pendente">Pendente</option>
+          <option value="concluido">Concluído</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="ag-obs">Observações</label>
+        <textarea id="ag-obs" rows="2" style="resize: none"></textarea>
+      </div>
+
+      <div class="modal__footer">
+        <button class="btn btn--ghost" data-modal-close="modal-agendamento">Cancelar</button>
+        <button class="btn btn--accent" id="btn-ag-save">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cliente -->
+  <div
+    class="modal-overlay"
+    id="modal-cliente"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-cli-title"
+    aria-hidden="true"
+  >
+    <div class="modal">
+      <h2 class="modal__title" id="modal-cli-title">Nova <em>Cliente</em></h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="cli-nome">Nome</label>
+          <input id="cli-nome" type="text" />
+        </div>
+        <div class="form-group">
+          <label for="cli-tel">Telefone / WhatsApp</label>
+          <input id="cli-tel" type="text" placeholder="(00) 9 0000-0000" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="cli-email">E-mail</label>
+          <input id="cli-email" type="email" />
+        </div>
+        <div class="form-group">
+          <label for="cli-aniv">Aniversário</label>
+          <input id="cli-aniv" type="date" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="cli-obs">Observações</label>
+        <textarea id="cli-obs" rows="2" style="resize: none" placeholder="Alergias, preferências…"></textarea>
+      </div>
+
+      <div class="modal__footer">
+        <button class="btn btn--ghost" data-modal-close="modal-cliente">Cancelar</button>
+        <button class="btn btn--accent" id="btn-cli-save">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Serviço -->
+  <div
+    class="modal-overlay"
+    id="modal-servico"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-svc-title"
+    aria-hidden="true"
+  >
+    <div class="modal">
+      <h2 class="modal__title" id="modal-svc-title">Novo <em>Serviço</em></h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="svc-nome">Nome</label>
+          <input id="svc-nome" type="text" />
+        </div>
+        <div class="form-group">
+          <label for="svc-cat">Categoria</label>
+          <select id="svc-cat">
+            <option>Cabelo</option>
+            <option>Unhas</option>
+            <option>Estética</option>
+            <option>Sobrancelha</option>
+            <option>Maquiagem</option>
+            <option>Massagem</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="svc-preco">Preço (R$)</label>
+          <input id="svc-preco" type="number" min="0" step="0.01" />
+        </div>
+        <div class="form-group">
+          <label for="svc-duracao">Duração (min)</label>
+          <input id="svc-duracao" type="number" min="5" step="5" />
+        </div>
+      </div>
+
+      <div class="modal__footer">
+        <button class="btn btn--ghost" data-modal-close="modal-servico">Cancelar</button>
+        <button class="btn btn--accent" id="btn-svc-save">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Funcionária -->
+  <div
+    class="modal-overlay"
+    id="modal-funcionaria"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-fn-title"
+    aria-hidden="true"
+  >
+    <div class="modal">
+      <h2 class="modal__title" id="modal-fn-title">Nova <em>Funcionária</em></h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fn-nome">Nome</label>
+          <input id="fn-nome" type="text" />
+        </div>
+        <div class="form-group">
+          <label for="fn-esp">Especialidade</label>
+          <input id="fn-esp" type="text" placeholder="ex: Cabeleireira" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="fn-user">Usuária (login)</label>
+          <input id="fn-user" type="text" autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="fn-senha">Senha</label>
+          <input id="fn-senha" type="password" autocomplete="new-password" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="fn-perfil">Perfil de acesso</label>
+        <select id="fn-perfil">
+          <option value="funcionaria">Funcionária</option>
+          <option value="admin">Administradora</option>
+        </select>
+      </div>
+
+      <div class="modal__footer">
+        <button class="btn btn--ghost" data-modal-close="modal-funcionaria">Cancelar</button>
+        <button class="btn btn--accent" id="btn-fn-save">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════════════
+       SCRIPTS
+       Load order is critical — each module depends on
+       the ones loaded before it.
+       ═══════════════════════════════════════════════ -->
+  <script src="js/utils.js"></script>
+  <script src="js/repository.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/pages.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

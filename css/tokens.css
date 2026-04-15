@@ -1,0 +1,105 @@
+/**
+ * tokens.css
+ * ─────────────────────────────────────────────────────────────────
+ * Design tokens — the single source of truth for every visual
+ * decision in the application.
+ *
+ * Rules:
+ *  • No component or layout file may use raw colour/size values.
+ *  • New values must be added here and referenced by name.
+ *  • Semantic tokens (e.g. --border-subtle) reference primitives
+ *    (e.g. --color-rose) so themes can be swapped in one place.
+ * ─────────────────────────────────────────────────────────────────
+ */
+
+:root {
+  /* ── Colour primitives ────────────────────────────── */
+  --color-rose:        #af7c4c;  /* areia quente principal */
+  --color-rose-light:  #e8dccf;  /* areia clara */
+  --color-rose-dark:   #a17c65;  /* areia escura elegante */
+  --color-blush:       #f6ede7;  /* bege rosado suave */
+  --color-cream:       hsl(30, 71%, 66%);  /* fundo areia */
+  --color-warm-white:  #fffdfb;  /* branco quente premium */
+  --color-charcoal:    #2e2824;  /* texto elegante escuro */
+  --color-muted:       #8a7b72;  /* texto secundário suave */
+  --color-gold:        #c8a97e;  /* dourado areia */
+  --color-gold-light:  #eadcc8;  /* dourado leve */
+
+  /* ── Semantic colour tokens ───────────────────────── */
+  --color-surface:     var(--color-warm-white);
+  --color-background:  var(--color-cream);
+  --color-text:        var(--color-charcoal);
+  --color-text-muted:  var(--color-muted);
+  --color-accent:      var(--color-rose);
+  --color-accent-dark: var(--color-rose-dark);
+
+  /* ── Status colours (badge system) ───────────────── */
+   --status-confirmado-bg:   #eaf3ed;
+  --status-confirmado-text: #2f6b4f;
+
+  --status-pendente-bg:     #fff4e6;
+  --status-pendente-text:   #a35f1f;
+
+  --status-cancelado-bg:    #fbeaea;
+  --status-cancelado-text:  #9e3b3b;
+
+  --status-concluido-bg:    #eef0f7;
+  --status-concluido-text:  #3f4a7a;
+
+  /* ── Border tokens ────────────────────────────────── */
+  --border-subtle: #ecddd6;
+  --border-input:  #e8d8da;
+
+  /* ── Shadow tokens ────────────────────────────────── */
+  --shadow-card:       0 4px 24px rgba(44, 36, 36, 0.07);
+  --shadow-card-hover: 0 12px 32px rgba(44, 36, 36, 0.11);
+  --shadow-modal:      0 24px 80px rgba(44, 36, 36, 0.20);
+  --shadow-login:      0 20px 60px rgba(44, 36, 36, 0.14);
+
+  /* ── Gradient shorthands ──────────────────────────── */
+  --gradient-rose:    linear-gradient(135deg, var(--color-rose), var(--color-rose-dark));
+  --gradient-surface: linear-gradient(135deg, #f5e6e8 0%, #fdf8f5 50%, #f0e4d4 100%);
+
+  /* ── Spacing scale (4px base) ─────────────────────── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+
+  /* ── Border radius scale ──────────────────────────── */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-2xl: 24px;
+
+  /* ── Typography ───────────────────────────────────── */
+  --font-sans:  'DM Sans', sans-serif;
+  --font-serif: 'Cormorant Garamond', serif;
+
+  --text-xs:   10px;
+  --text-sm:   11px;
+  --text-base: 13px;
+  --text-md:   14px;
+  --text-lg:   17px;
+  --text-xl:   21px;
+  --text-2xl:  24px;
+  --text-3xl:  27px;
+  --text-4xl:  34px;
+  --text-5xl:  36px;
+  --text-6xl:  42px;
+
+  /* ── Layout ───────────────────────────────────────── */
+  --sidebar-width: 260px;
+
+  /* ── Transitions ──────────────────────────────────── */
+  --transition-fast:   0.15s ease;
+  --transition-base:   0.20s ease;
+  --transition-slow:   0.30s ease;
+}
